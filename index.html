@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barışalım Mı?</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f9d5e5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 650px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #d32f2f;
+            font-size: 2.3rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            line-height: 1.3;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #yesBtn {
+            background-color: #4caf50;
+            font-size: 1.2rem;
+            padding: 12px 26px;
+        }
+
+        #yesBtn:hover {
+            background-color: #43a047;
+        }
+
+        #noBtn {
+            background-color: #f44336;
+            font-size: 1.2rem;
+            padding: 12px 26px;
+        }
+
+        #noBtn:hover {
+            background-color: #e53935;
+        }
+
+        .gif-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .gif-container img {
+            width: 240px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Arka Plan Müziği: Ankara Rüzgarı -->
+    <audio id="bgMusic" src="https://raw.githubusercontent.com/tapantansu-jpg/barisalim-miiy/main/Mavi-Isiklar-Ankara-Ruzgari-21.mp3" loop playsinline preload="auto"></audio>
+
+    <!-- İlk Ekran: Soru Ekranı -->
+    <div id="questionScreen" class="container">
+        <h1>Seni Üzdüğüm İçin Özür Dilerim.<br>Barışalım Mı?</h1>
+        
+        <div class="buttons">
+            <button id="yesBtn">Evet</button>
+            <button id="noBtn">Hayır</button>
+        </div>
+
+        <div class="gif-container">
+            <img src="https://media.tenor.com/EBV7OT7ACfwAAAAj/u-u-qua-qua-u-quaa.gif" alt="Sevimli Kedi">
+        </div>
+    </div>
+
+    <!-- İkinci Ekran: Evet'e Basılınca Açılan Ekran -->
+    <div id="successScreen" class="container hidden">
+        <h1>Sana aşığımmm!<br>Teşekkür Ederimm &lt;3</h1>
+        
+        <div class="gif-container">
+            <img src="https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif" alt="Sarılma">
+            <img src="https://raw.githubusercontent.com/tapantansu-jpg/barisalim-miiy/main/VEGA_1796263335999.jpg" alt="Final Fotoğrafı">
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionScreen = document.getElementById('questionScreen');
+        const successScreen = document.getElementById('successScreen');
+        const bgMusic = document.getElementById('bgMusic');
+
+        const noMessages = [
+            "Emin misin?",
+            "Gerçekten emin misin??",
+            "Tam olarak emin olduğunu söyleyebilir misin?",
+            "Bir daha düşün lütfen!",
+            "Son kararın mı, kalbimi kırma...",
+            "Hayır dersen çok üzülürüm...",
+            "Gerçekten çok üzülürüm...",
+            "Çok ama çok üzülürüm...",
+            "Mert 🥹",
+            "Sevgilimm? 😢",
+            "Peki tamam, artık sormayacağım...",
+            "Yani gerçekten son kez soruyorum...",
+            "Hâlâ mı hayır? Tamam, sustum..."
+        ];
+
+        let messageIndex = 0;
+        let yesFontSize = 1.2;
+        let yesPaddingY = 12;
+        let yesPaddingX = 26;
+        let musicStarted = false;
+
+        function startMusic() {
+            if (!bgMusic) return;
+            if (musicStarted && !bgMusic.paused) return;
+
+            if (bgMusic.readyState === 0) {
+                bgMusic.load();
+            }
+
+            const playPromise = bgMusic.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(() => {
+                    musicStarted = true;
+                }).catch(() => {
+                    // Ses henüz hazır değilse veya tarayıcı izin vermediyse sonraki etkileşimde tekrar dene
+                });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (bgMusic) {
+                bgMusic.load();
+            }
+            startMusic();
+        });
+
+        bgMusic.addEventListener('canplaythrough', () => {
+            if (!musicStarted) {
+                startMusic();
+            }
+        }, { once: true });
+
+        document.addEventListener('pointerdown', startMusic);
+        document.addEventListener('touchstart', startMusic, { passive: true });
+        document.addEventListener('keydown', startMusic);
+
+        noBtn.addEventListener('click', () => {
+            startMusic();
+
+            if (messageIndex < noMessages.length) {
+                noBtn.textContent = noMessages[messageIndex];
+                messageIndex++;
+            } else {
+                noBtn.textContent = noMessages[noMessages.length - 1];
+            }
+
+            yesFontSize *= 1.38;
+            yesPaddingY *= 1.3;
+            yesPaddingX *= 1.3;
+
+            yesBtn.style.fontSize = `${yesFontSize}rem`;
+            yesBtn.style.padding = `${yesPaddingY}px ${yesPaddingX}px`;
+        });
+
+        yesBtn.addEventListener('click', () => {
+            startMusic();
+            questionScreen.classList.add('hidden');
+            successScreen.classList.remove('hidden');
+        });
+    </script>
+
+</body>
+</html>
